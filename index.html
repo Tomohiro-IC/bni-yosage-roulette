@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>よさげ☆メインプレゼン抽選 - BNIよさげチャプター</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== リセット・ベース ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== ヘッダー ===== */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 i {
+            margin-right: 15px;
+            color: #FFD700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* ===== メインコンテンツ ===== */
+        .main-content {
+            display: grid;
+            gap: 30px;
+            grid-template-columns: 1fr;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-header h2 i {
+            color: #3498db;
+        }
+
+        /* ===== ルーレット部分 ===== */
+        .roulette-container {
+            text-align: center;
+        }
+
+        .roulette-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 30px;
+        }
+
+        #rouletteCanvas {
+            border-radius: 50%;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        #rouletteCanvas:hover {
+            transform: scale(1.02);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 45px;
+            color: #e74c3c;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        /* ===== コントロールボタン ===== */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            min-width: 200px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff7675, #e17070);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #e17070, #d63447);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 118, 117, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: linear-gradient(135deg, #8e44ad, #732d91);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+        }
+
+        .btn-info.muted {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border-radius: 25px;
+        }
+
+        .btn-edit { background: linear-gradient(135deg, #3498db, #2980b9); color: white; }
+        .btn-save { background: linear-gradient(135deg, #27ae60, #229954); color: white; }
+        .btn-cancel { background: linear-gradient(135deg, #95a5a6, #7f8c8d); color: white; }
+        .btn-default { background: linear-gradient(135deg, #f39c12, #e67e22); color: white; }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c, #c0392b); color: white; }
+
+        /* ===== 結果表示 ===== */
+        .result {
+            padding: 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid #dee2e6;
+            text-align: center;
+        }
+
+        .result-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .result-text i {
+            font-size: 1.8rem;
+            color: #f39c12;
+        }
+
+        .winner-animation {
+            animation: celebration 3s ease-in-out;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            25%, 75% { transform: scale(1.05); }
+            50% { transform: scale(1.1); }
+        }
+
+        .winner-animation .result {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-color: #FF8C00;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            to { box-shadow: 0 0 30px rgba(255, 215, 0, 0.8); }
+        }
+
+        /* ===== 参加者表示 ===== */
+        .participants-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+
+        .participant-item {
+            display: inline-block;
+            padding: 8px 12px;
+            margin: 2px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .participant-item:hover {
+            transform: translateY(-1px);
+        }
+
+        /* ===== 編集モード ===== */
+        .edit-instructions {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .edit-instructions p {
+            color: #1976d2;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #participantsTextarea {
+            width: 100%;
+            height: 120px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        #participantsTextarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .edit-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== 履歴セクション ===== */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            transition: background-color 0.2s ease;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+        }
+
+        .history-number {
+            background: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .history-winner {
+            font-weight: 600;
+            color: #2c3e50;
+            flex: 1;
+        }
+
+        .history-time {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .no-history {
+            text-align: center;
+            color: #95a5a6;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        /* ===== フッター ===== */
+        .footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 40px;
+            padding-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* ===== レスポンシブ ===== */
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .header h1 { font-size: 2rem; }
+            .card { padding: 20px; }
+            .controls { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 250px; }
+            .section-header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .participant-item { font-size: 0.75rem; padding: 6px 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.6rem; }
+            .subtitle { font-size: 1rem; }
+            .result-text { font-size: 1.2rem; }
+        }
+
+        /* ===== ユーティリティ ===== */
+        .hidden { display: none !important; }
+        .fade-in { animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        button:focus {
+            outline: 2px solid #3498db;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <header class="header">
+            <h1><i class="fas fa-circle-notch"></i> よさげ☆メインプレゼン抽選</h1>
+            <p class="subtitle">メインプレゼンの商品を公平に抽選します！</p>
+        </header>
+
+        <main class="main-content">
+            <!-- ルーレット -->
+            <div class="card roulette-container">
+                <div class="roulette-wrapper">
+                    <canvas id="rouletteCanvas" width="600" height="600"></canvas>
+                    <div class="pointer"><i class="fas fa-caret-down"></i></div>
+                </div>
+                
+                <div class="controls">
+                    <button id="spinBtn" class="btn btn-primary">
+                        <i class="fas fa-play"></i> ルーレットを回す
+                    </button>
+                    <button id="resetBtn" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> リセット
+                    </button>
+                    <button id="soundToggleBtn" class="btn btn-info">
+                        <i class="fas fa-volume-up"></i> 音響ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- 結果表示 -->
+            <div class="card result-container">
+                <div class="result">
+                    <div class="result-text">
+                        <i class="fas fa-trophy"></i>
+                        <span id="winnerName">ルーレットを回してください</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 参加者リスト -->
+            <div class="card participants-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> 参加者リスト (36名)</h2>
+                    <button id="editBtn" class="btn btn-edit btn-small">
+                        <i class="fas fa-edit"></i> 編集
+                    </button>
+                </div>
+                
+                <div id="participantsDisplay" class="participants-display">
+                    <!-- 参加者が動的に表示される -->
+                </div>
+
+                <div id="participantsEdit" class="hidden">
+                    <div class="edit-instructions">
+                        <p><i class="fas fa-info-circle"></i> 参加者名をカンマ(,)区切りで入力してください（50名まで）</p>
+                    </div>
+                    <textarea id="participantsTextarea" placeholder="柴田智広, 野崎由一, 沼田直, 岡 みのり, ..."></textarea>
+                    <div class="edit-controls">
+                        <button id="saveBtn" class="btn btn-save btn-small">
+                            <i class="fas fa-save"></i> 保存
+                        </button>
+                        <button id="cancelBtn" class="btn btn-cancel btn-small">
+                            <i class="fas fa-times"></i> キャンセル
+                        </button>
+                        <button id="defaultBtn" class="btn btn-default btn-small">
+                            <i class="fas fa-users"></i> デフォルト参加者を設定
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 抽選履歴 -->
+            <div class="card history-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> 抽選履歴</h2>
+                    <button id="clearHistoryBtn" class="btn btn-danger btn-small">
+                        <i class="fas fa-trash"></i> 履歴クリア
+                    </button>
+                </div>
+                <div id="historyList" class="history-list">
+                    <p class="no-history">まだ抽選が行われていません</p>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 BNIよさげチャプター</p>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * BNI よさげチャプター 抽選ルーレット
+         * 完全静的なHTML5アプリケーション
+         */
+        class RouletteWheel {
+            constructor() {
+                // Canvas設定
+                this.canvas = document.getElementById('rouletteCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.centerX = this.canvas.width / 2;
+                this.centerY = this.canvas.height / 2;
+                this.radius = 270;
+                
+                // 状態管理
+                this.participants = this.getDefaultParticipants();
+                this.isSpinning = false;
+                this.currentAngle = 0;
+                this.targetAngle = 0;
+                this.spinDuration = 5000; // 5秒固定
+                this.spinStartTime = 0;
+                
+                // 効果音
+                this.soundEnabled = true;
+                this.setupAudio();
+                
+                // 50色のカラーパレット
+                this.colors = [
+                    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FECA57', '#FF9FF3', '#54A0FF', '#5F27CD', '#00D2D3', '#FF9F43',
+                    '#EE5A24', '#009432', '#0652DD', '#9C88FF', '#FFC312', '#C4E538', '#F0932B', '#EB4D4B', '#6C5CE7', '#74B9FF',
+                    '#81ECEC', '#FD79A8', '#FDCB6E', '#A29BFE', '#55A3FF', '#26de81', '#FC427B', '#FD79A8', '#E17055', '#00B894',
+                    '#0984E3', '#B2BEC3', '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9', '#F8C471', '#82E0AA', '#F1948A',
+                    '#D7BDE2', '#A9DFBF', '#F9E79F', '#AED6F1', '#F5B7B1', '#D5A6BD', '#A3E4D7', '#FAD7A0', '#AEB6BF', '#FADBD8'
+                ];
+                
+                // 履歴管理
+                this.history = JSON.parse(localStorage.getItem('rouletteHistory')) || [];
+                
+                this.init();
+            }
+            
+            // ===== 初期化 =====
+            init() {
+                this.drawWheel();
+                this.setupEventListeners();
+                this.updateParticipantsDisplay();
+                this.updateHistoryDisplay();
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+            }
+            
+            getDefaultParticipants() {
+                return [
+                    '柴田智広', '野崎由一', '沼田直', '岡 みのり', '伊藤仁', '橋本歩', 
+                    '村田喜彦', '岡本健司', '栗田祐志', '向川梓', '三宅三千穂', '池田政稔', 
+                    '中村恵里子', '濱口智子', '橋本博貴', '中川律子', '半澤眞理子', '山北大輔', 
+                    '植前太希', '川岸益実', '鹿間三恵子', '長山千晴', '大河内麻衣', '中谷健太郎', 
+                    '長戸太志', '野田基紀', 'ルハンヒロシ', '今村太一', '南美希', '新納大和', 
+                    '前川 浩一', '磯部卓志', '辻享子', '田中裕也', '三宅潤', '市川智也'
+                ];
+            }
+            
+            setupEventListeners() {
+                document.getElementById('spinBtn').addEventListener('click', () => this.spin());
+                document.getElementById('resetBtn').addEventListener('click', () => this.reset());
+                document.getElementById('soundToggleBtn').addEventListener('click', () => this.toggleSound());
+                document.getElementById('editBtn').addEventListener('click', () => this.toggleEditMode());
+                document.getElementById('saveBtn').addEventListener('click', () => this.saveParticipants());
+                document.getElementById('cancelBtn').addEventListener('click', () => this.cancelEdit());
+                document.getElementById('defaultBtn').addEventListener('click', () => this.setDefaultParticipants());
+                document.getElementById('clearHistoryBtn').addEventListener('click', () => this.clearHistory());
+            }
+            
+            resizeCanvas() {
+                const container = document.querySelector('.roulette-wrapper');
+                const maxSize = Math.min(container.offsetWidth - 40, 600);
+                this.canvas.style.width = maxSize + 'px';
+                this.canvas.style.height = maxSize + 'px';
+            }
+            
+            // ===== 音響システム =====
+            setupAudio() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                    this.soundEnabled = false;
+                }
+            }
+            
+            playSpinSound() {
+                if (!this.soundEnabled || !this.audioContext) return;
+                
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(200, this.audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(35, this.audioContext.currentTime + 5.0);
+                
+                gainNode.gain.setValueAtTime(0.1, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 5.0);
+                
+                oscillator.start(this.audioContext.currentTime);
+                oscillator.stop(this.audioContext.currentTime + 5.0);
+            }
+            
+            playStopSound() {
+                if (!this.soundEnabled || !this.audioContext) return;
+                
+                const oscillator1 = this.audioContext.createOscillator();
+                const oscillator2 = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator1.connect(gainNode);
+                oscillator2.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                oscillator1.type = 'sine';
+                oscillator2.type = 'sine';
+                oscillator1.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                oscillator2.frequency.setValueAtTime(1200, this.audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.8);
+                
+                oscillator1.start(this.audioContext.currentTime);
+                oscillator2.start(this.audioContext.currentTime);
+                oscillator1.stop(this.audioContext.currentTime + 0.8);
+                oscillator2.stop(this.audioContext.currentTime + 0.8);
+                
+                setTimeout(() => {
+                    const chime = this.audioContext.createOscillator();
+                    const chimeGain = this.audioContext.createGain();
+                    
+                    chime.connect(chimeGain);
+                    chimeGain.connect(this.audioContext.destination);
+                    
+                    chime.type = 'sine';
+                    chime.frequency.setValueAtTime(1000, this.audioContext.currentTime);
+                    
+                    chimeGain.gain.setValueAtTime(0.15, this.audioContext.currentTime);
+                    chimeGain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.5);
+                    
+                    chime.start(this.audioContext.currentTime);
+                    chime.stop(this.audioContext.currentTime + 0.5);
+                }, 200);
+            }
+            
+            toggleSound() {
+                this.soundEnabled = !this.soundEnabled;
+                const btn = document.getElementById('soundToggleBtn');
+                if (this.soundEnabled) {
+                    btn.innerHTML = '<i class="fas fa-volume-up"></i> 音響ON';
+                    btn.classList.remove('muted');
+                } else {
+                    btn.innerHTML = '<i class="fas fa-volume-mute"></i> 音響OFF';
+                    btn.classList.add('muted');
+                }
+            }
+            
+            // ===== 描画システム =====
+            drawWheel() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                
+                const anglePerSegment = (2 * Math.PI) / this.participants.length;
+                const startOffset = -Math.PI / 2; // 12時方向から開始
+                
+                // セグメント描画
+                for (let i = 0; i < this.participants.length; i++) {
+                    const startAngle = i * anglePerSegment + this.currentAngle + startOffset;
+                    const endAngle = (i + 1) * anglePerSegment + this.currentAngle + startOffset;
+                    
+                    // セグメント
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.centerX, this.centerY);
+                    this.ctx.arc(this.centerX, this.centerY, this.radius, startAngle, endAngle);
+                    this.ctx.closePath();
+                    this.ctx.fillStyle = this.colors[i % this.colors.length];
+                    this.ctx.fill();
+                    
+                    // 境界線
+                    this.ctx.strokeStyle = '#ffffff';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                    
+                    // テキスト
+                    this.drawText(this.participants[i], startAngle, endAngle);
+                }
+                
+                // 中央円
+                this.ctx.beginPath();
+                this.ctx.arc(this.centerX, this.centerY, 45, 0, 2 * Math.PI);
+                this.ctx.fillStyle = '#2c3e50';
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.lineWidth = 4;
+                this.ctx.stroke();
+                
+                // 中央ロゴ
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = 'bold 24px "Noto Sans JP"';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('抽選', this.centerX, this.centerY + 9);
+            }
+            
+            drawText(text, startAngle, endAngle) {
+                const midAngle = (startAngle + endAngle) / 2;
+                const textRadius = this.radius * 0.65;
+                
+                this.ctx.save();
+                this.ctx.translate(this.centerX, this.centerY);
+                this.ctx.rotate(midAngle);
+                
+                const fontSize = Math.max(12, Math.min(24, 600 / this.participants.length));
+                this.ctx.font = `bold ${fontSize}px "Noto Sans JP"`;
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'middle';
+                
+                let displayText = text;
+                if (text.length > 6) {
+                    displayText = text.substring(0, 5) + '...';
+                }
+                
+                const x = textRadius;
+                const y = 0;
+                
+                // 背景
+                const metrics = this.ctx.measureText(displayText);
+                const textWidth = metrics.width;
+                const padding = 3;
+                const bgWidth = textWidth + padding * 2;
+                const bgHeight = fontSize + padding * 2;
+                
+                this.ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                this.ctx.fillRect(x - bgWidth/2, y - bgHeight/2, bgWidth, bgHeight);
+                
+                this.ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+                this.ctx.lineWidth = 1;
+                this.ctx.strokeRect(x - bgWidth/2, y - bgHeight/2, bgWidth, bgHeight);
+                
+                // テキスト
+                this.ctx.fillStyle = '#2c3e50';
+                this.ctx.fillText(displayText, x, y);
+                
+                this.ctx.restore();
+            }
+            
+            // ===== 抽選システム =====
+            spin() {
+                if (this.isSpinning) return;
+                
+                if (this.audioContext && this.audioContext.state === 'suspended') {
+                    this.audioContext.resume();
+                }
+                
+                this.isSpinning = true;
+                this.startAngle = this.currentAngle;
+                
+                const minSpins = 4;
+                const maxSpins = 7;
+                const spins = minSpins + Math.random() * (maxSpins - minSpins);
+                const extraAngle = Math.random() * 2 * Math.PI;
+                
+                this.targetAngle = this.currentAngle + spins * 2 * Math.PI + extraAngle;
+                this.spinStartTime = Date.now();
+                
+                this.playSpinSound();
+                
+                const spinBtn = document.getElementById('spinBtn');
+                spinBtn.disabled = true;
+                spinBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 抽選中...';
+                
+                this.animateSpin();
+            }
+            
+            animateSpin() {
+                const elapsed = Date.now() - this.spinStartTime;
+                const progress = Math.min(elapsed / this.spinDuration, 1);
+                
+                if (progress < 1) {
+                    const easeOutProgress = 1 - Math.pow(1 - progress, 3);
+                    this.currentAngle = this.startAngle + (this.targetAngle - this.startAngle) * easeOutProgress;
+                    this.drawWheel();
+                    requestAnimationFrame(() => this.animateSpin());
+                } else {
+                    this.currentAngle = this.targetAngle;
+                    this.drawWheel();
+                    this.finishSpin();
+                }
+            }
+            
+            finishSpin() {
+                this.isSpinning = false;
+                
+                // 当選者決定
+                const segmentAngle = (2 * Math.PI) / this.participants.length;
+                let normalizedAngle = ((-this.currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+                let winnerIndex = Math.floor(normalizedAngle / segmentAngle) % this.participants.length;
+                if (winnerIndex < 0) winnerIndex += this.participants.length;
+                
+                const winner = this.participants[winnerIndex];
+                
+                this.playStopSound();
+                this.showResult(winner);
+                this.addToHistory(winner);
+                
+                const spinBtn = document.getElementById('spinBtn');
+                spinBtn.disabled = false;
+                spinBtn.innerHTML = '<i class="fas fa-play"></i> ルーレットを回す';
+            }
+            
+            showResult(winner) {
+                document.getElementById('winnerName').textContent = winner;
+                
+                const resultContainer = document.querySelector('.result-container');
+                resultContainer.classList.remove('winner-animation');
+                
+                requestAnimationFrame(() => {
+                    resultContainer.classList.add('winner-animation');
+                });
+                
+                setTimeout(() => {
+                    resultContainer.classList.remove('winner-animation');
+                }, 3000);
+            }
+            
+            reset() {
+                if (this.isSpinning) return;
+                
+                this.currentAngle = 0;
+                this.drawWheel();
+                document.getElementById('winnerName').textContent = 'ルーレットを回してください';
+                document.querySelector('.result-container').classList.remove('winner-animation');
+            }
+            
+            // ===== 参加者管理 =====
+            toggleEditMode() {
+                const display = document.getElementById('participantsDisplay');
+                const edit = document.getElementById('participantsEdit');
+                const textarea = document.getElementById('participantsTextarea');
+                
+                if (edit.classList.contains('hidden')) {
+                    display.classList.add('hidden');
+                    edit.classList.remove('hidden');
+                    edit.classList.add('fade-in');
+                    textarea.value = this.participants.join(', ');
+                    textarea.focus();
+                } else {
+                    display.classList.remove('hidden');
+                    edit.classList.add('hidden');
+                }
+            }
+            
+            saveParticipants() {
+                const textarea = document.getElementById('participantsTextarea');
+                const names = textarea.value.split(',').map(name => name.trim()).filter(name => name !== '');
+                
+                if (names.length === 0) {
+                    alert('参加者名を入力してください。');
+                    return;
+                }
+                
+                if (names.length > 50) {
+                    alert('参加者は50名までです。');
+                    return;
+                }
+                
+                this.participants = names;
+                this.updateParticipantsDisplay();
+                this.drawWheel();
+                
+                document.getElementById('participantsDisplay').classList.remove('hidden');
+                document.getElementById('participantsEdit').classList.add('hidden');
+            }
+            
+            cancelEdit() {
+                document.getElementById('participantsDisplay').classList.remove('hidden');
+                document.getElementById('participantsEdit').classList.add('hidden');
+            }
+            
+            setDefaultParticipants() {
+                document.getElementById('participantsTextarea').value = this.getDefaultParticipants().join(', ');
+            }
+            
+            updateParticipantsDisplay() {
+                const display = document.getElementById('participantsDisplay');
+                display.innerHTML = '';
+                
+                this.participants.forEach((name, index) => {
+                    const element = document.createElement('span');
+                    element.className = 'participant-item';
+                    element.style.backgroundColor = this.colors[index % this.colors.length];
+                    element.textContent = name;
+                    display.appendChild(element);
+                });
+                
+                const headerElement = document.querySelector('.participants-section .section-header h2');
+                if (headerElement) {
+                    headerElement.innerHTML = `<i class="fas fa-users"></i> 参加者リスト (${this.participants.length}名)`;
+                }
+            }
+            
+            // ===== 履歴管理 =====
+            addToHistory(winner) {
+                const timestamp = new Date().toLocaleString('ja-JP');
+                this.history.unshift({ winner, timestamp });
+                
+                if (this.history.length > 20) {
+                    this.history = this.history.slice(0, 20);
+                }
+                
+                localStorage.setItem('rouletteHistory', JSON.stringify(this.history));
+                this.updateHistoryDisplay();
+            }
+            
+            updateHistoryDisplay() {
+                const historyList = document.getElementById('historyList');
+                
+                if (this.history.length === 0) {
+                    historyList.innerHTML = '<p class="no-history">まだ抽選が行われていません</p>';
+                    return;
+                }
+                
+                const historyHTML = this.history.map((item, index) => `
+                    <div class="history-item">
+                        <span class="history-number">#${index + 1}</span>
+                        <span class="history-winner">${item.winner}</span>
+                        <span class="history-time">${item.timestamp}</span>
+                    </div>
+                `).join('');
+                
+                historyList.innerHTML = historyHTML;
+            }
+            
+            clearHistory() {
+                if (confirm('抽選履歴をすべて削除しますか？')) {
+                    this.history = [];
+                    localStorage.removeItem('rouletteHistory');
+                    this.updateHistoryDisplay();
+                }
+            }
+        }
+        
+        // アプリケーション初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            window.roulette = new RouletteWheel();
+        });
+    </script>
+</body>
+</html>
